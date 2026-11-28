@@ -1,0 +1,20 @@
+name: Build iOS 7 for S2
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install tools
+      run: brew install arm-none-eabi-gcc python3
+    - name: Clone and Build
+      run: |
+        git clone --branch i9100-source https://github.com/kernel86-64/xnu-i9100.git xnu
+        git clone --branch i9100 https://github.com/kernel86-64/uniloader.git uniloader
+        cd uniloader
+        python3 scripts/build-i9100.py --xnu ../xnu --jobs 4
+    - name: Upload zImage
+      uses: actions/upload-artifact@v4
+      with:
+        name: i9100-zImage
+        path: uniloader/out/
